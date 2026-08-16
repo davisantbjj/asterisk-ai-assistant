@@ -1,0 +1,61 @@
+# ─── Ambiente ─────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ─── Python ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+
+# ─── Modelos de IA (grandes demais para o git) ────────────────
+*.onnx
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.gguf
+
+# ─── Áudios gerados e temporários ────────────────────────────
+asterisk/sounds/*.wav
+asterisk/sounds/*.mp3
+asterisk/sounds/*.ulaw
+asterisk/sounds/*.alaw
+asterisk/sounds/*.gsm
+asterisk/sounds/*.slin
+/tmp/
+
+# ─── Piper binário e modelos ──────────────────────────────────
+asterisk/piper/
+piper/
+
+# ─── Docker ───────────────────────────────────────────────────
+.docker/
+
+# ─── Logs ─────────────────────────────────────────────────────
+*.log
+logs/
+
+# ─── IDEs e editores ──────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ─── Cache do Hugging Face / Whisper ──────────────────────────
+.cache/
+huggingface/
+
+# ─── Asterisk configs geradas (com senhas reais) ──────────────
+asterisk/config/pjsip.conf
