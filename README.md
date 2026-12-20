@@ -15,7 +15,7 @@ Um **agente de inteligência artificial acessível por telefone**, construído c
 ☎️  Asterisk (PBX)
       │
       ├── 1 → 🕐 Hora de Brasília
-      ├── 2 → 📅 Data de hoje  
+      ├── 2 → 📅 Data de hoje
       └── 3 → 🤖 Falar com IA
                   │
                   ├─ 🎤 Grava sua voz
@@ -24,7 +24,7 @@ Um **agente de inteligência artificial acessível por telefone**, construído c
                   └─ 🔊 Piper (Text-to-Speech)
 ```
 
-**Tudo roda localmente** — zero custo de API, zero dados enviados para a nuvem.
+**Tudo roda localmente** — sem custo de API. A única chamada externa é um fallback de voz (Google Translate TTS), usado só se o Piper falhar.
 
 ---
 
@@ -34,17 +34,18 @@ Um **agente de inteligência artificial acessível por telefone**, construído c
 |---|---|---|
 | **Telefonia** | [Asterisk 20+](https://www.asterisk.org/) | PBX open-source |
 | **Cliente SIP** | [Linphone](https://www.linphone.org/) | App gratuito iOS/Android |
-| **LLM** | [Ollama](https://ollama.ai/) + Qwen2.5 7B | IA local sem GPU |
+| **LLM** | [Ollama](https://ollama.ai/) + Qwen2.5 7B | LLM rodando localmente |
 | **Voz → Texto** | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | Transcrição eficiente |
 | **Texto → Voz** | [Piper](https://github.com/rhasspy/piper) | Voz humana pt_BR |
-| **Orquestração** | Docker + docker-compose | Deploy em qualquer máquina |
+| **Backend** | Python (servidor FastAGI) | Liga o Asterisk ao Whisper, ao Ollama e ao Piper |
+| **Orquestração** | Docker + docker-compose | Sobe Asterisk, backend e Ollama juntos |
 
 ---
 
 ## 📋 Pré-requisitos
 
 - [Docker](https://docs.docker.com/get-docker/) e [Docker Compose](https://docs.docker.com/compose/install/)
-- [Ollama](https://ollama.ai/) com um modelo baixado (ex: `ollama pull qwen2.5:7b`)
+- GPU NVIDIA com o [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/) (o `docker-compose.yml` reserva a GPU para o Ollama; sem GPU, remova o bloco `deploy` do serviço `ollama`)
 - [Linphone](https://www.linphone.org/) instalado no celular
 - Porta **5060 UDP** e **10000-10100 UDP** liberadas no firewall
 
@@ -55,8 +56,8 @@ Um **agente de inteligência artificial acessível por telefone**, construído c
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/ai-phone-agent.git
-cd ai-phone-agent
+git clone https://github.com/davisantbjj/asterisk-ai-assistant.git
+cd asterisk-ai-assistant
 ```
 
 ### 2. Configure as variáveis de ambiente
@@ -121,27 +122,30 @@ Isso elimina o "cold start" de ~30s na primeira ligação.
 ## 📁 Estrutura do Projeto
 
 ```
-ai-phone-agent/
+asterisk-ai-assistant/
 ├── .env.example              # Template de configuração
-├── .gitignore
-├── README.md
-├── docker-compose.yml        # Orquestra Asterisk + Ollama
+├── docker-compose.yml        # Orquestra Asterisk + backend + Ollama
 │
 ├── asterisk/
 │   ├── Dockerfile
 │   ├── entrypoint.sh         # Inicialização do container
 │   ├── config/
-│   │   ├── pjsip.conf.tpl    # Configuração SIP (gerada de .env)
-│   │   ├── extensions.conf   # Menu URA
+│   │   ├── pjsip.conf.tpl    # Configuração SIP (gerada a partir do .env)
+│   │   ├── extensions.conf   # Menu da URA (ramal 1001)
 │   │   └── logger.conf
-│   ├── agi/
-│   │   ├── agent.py          # Lógica principal do agente
-│   │   └── requirements.txt
-│   └── sounds/               # Áudios customizados (gerados na inicialização)
+│   └── sounds/
 │
-└── scripts/
-    ├── download_piper.sh     # Baixa Piper durante o build
-    └── warmup_ollama.sh      # Pré-aquece o Ollama
+├── backend/
+│   ├── Dockerfile
+│   ├── server.py             # Servidor FastAGI: grava, transcreve, consulta o LLM e responde em voz
+│   └── requirements.txt
+│
+├── scripts/
+│   ├── download_piper.sh     # Baixa o Piper durante o build
+│   ├── warmup_ollama.sh      # Pré-aquece o Ollama
+│   └── tcp_proxy.py
+│
+└── shared_audio/             # Áudios trocados entre Asterisk e backend
 ```
 
 ---
@@ -210,3 +214,9 @@ Pull Requests são bem-vindos! Algumas ideias para contribuir:
 - Integração com banco de dados para histórico de conversas
 - Interface web para visualizar as transcrições
 - Suporte a múltiplos ramais com agentes especializados
+
+---
+
+## 👤 Autor
+
+Davi Santana Loz – [LinkedIn](https://www.linkedin.com/in/davi-santana-loz-b33819206/) · [GitHub](https://github.com/davisantbjj)
